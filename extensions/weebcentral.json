@@ -1,0 +1,16 @@
+{
+  "id": "weebcentral",
+  "name": "WeebCentral",
+  "version": "1.0.4",
+  "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/weebcentral.json",
+  "language": "javascript",
+  "type": "manga-provider",
+  "description": "Manga provider for WeebCentral (local search/download fix).",
+  "author": "Island",
+  "icon": "https://island.clap.ing/api/extensions/icons/weebcentral.png",
+  "website": "",
+  "lang": "en",
+  "notes": "Local fix: removed unsupported URLSearchParams, switched search to /search/data, absolute chapter URLs. Hardened: validates series/chapter IDs, only allows http(s) image URLs (HTTPS is not forced), and guards HTML parse failures. Uses Seanime's chapter/page cache, so the existing Clear cache button clears it.",
+  "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/weebcentral.js",
+  "isDevelopment": false
+}

@@ -1,0 +1,35 @@
+{
+  "id": "nyaa",
+  "name": "Nyaa",
+  "version": "2.1.0",
+  "semverConstraint": ">= 3.5.1",
+  "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/nyaa.json",
+  "language": "typescript",
+  "type": "anime-torrent-provider",
+  "description": "Nyaa provider for english-translated torrents. Low-accuracy for auto-select.",
+  "author": "Island",
+  "icon": "https://island.clap.ing/api/extensions/icons/nyaa.png",
+  "website": "",
+  "readme": "",
+  "lang": "multi",
+  "userConfig": {
+    "version": 1,
+    "requiresConfig": false,
+    "fields": [
+      {
+        "type": "text",
+        "name": "apiUrl",
+        "label": "API URL",
+        "default": "https://nyaa.si"
+      },
+      {
+        "type": "text",
+        "name": "category",
+        "label": "Category",
+        "default": "1_2"
+      }
+    ]
+  },
+  "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/nyaa.ts",
+  "isDevelopment": false
+}

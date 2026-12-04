@@ -1,0 +1,26 @@
+{
+  "id": "anilist-favorites",
+  "name": "Anilist Favorites",
+  "version": "1.2.2",
+  "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/anilist-favorites.json",
+  "language": "typescript",
+  "type": "plugin",
+  "description": "Add functionality to favorite anime/manga in AniList inside Seanime.",
+  "author": "nnotwen",
+  "icon": "https://raw.githubusercontent.com/nnotwen/n-seanime-extensions/master/plugins/Anilist%20Favorites/icon.png",
+  "website": "https://github.com/nnotwen/n-seanime-extensions",
+  "readme": "",
+  "lang": "en",
+  "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/anilist-favorites.ts",
+  "plugin": {
+    "version": "1",
+    "permissions": {
+      "scopes": [
+        "anilist",
+        "database",
+        "anilist-token"
+      ]
+    }
+  },
+  "isDevelopment": false
+}

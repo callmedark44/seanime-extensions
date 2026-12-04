@@ -1,0 +1,113 @@
+{
+  "id": "animethemes-new",
+  "name": "AnimeThemes Player (NEW)",
+  "version": "2.2.1",
+  "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/animethemes-new.json",
+  "language": "typescript",
+  "type": "plugin",
+  "description": "Displays an animes openings and endings (using animethemes.moe) directly on its page.",
+  "author": "jabifx & Kaktus",
+  "icon": "https://raw.githubusercontent.com/Kaktusmann/seanime-extension/refs/heads/main/src/animethemes-new/icon.ico",
+  "website": "",
+  "readme": "",
+  "lang": "multi",
+  "userConfig": {
+    "version": 1,
+    "requiresConfig": false,
+    "fields": [
+      {
+        "type": "select",
+        "name": "defaultProvider",
+        "label": "Default provider",
+        "options": [
+          {
+            "value": "animethemes",
+            "label": "AnimeThemes"
+          },
+          {
+            "value": "anisongdb",
+            "label": "AniSongDB"
+          }
+        ],
+        "default": "animethemes"
+      },
+      {
+        "type": "select",
+        "name": "initialVolume",
+        "label": "Initial volume",
+        "options": [
+          {
+            "value": "0",
+            "label": "0%"
+          },
+          {
+            "value": "0.25",
+            "label": "25%"
+          },
+          {
+            "value": "0.5",
+            "label": "50%"
+          },
+          {
+            "value": "0.7",
+            "label": "70%"
+          },
+          {
+            "value": "0.75",
+            "label": "75%"
+          },
+          {
+            "value": "1",
+            "label": "100%"
+          }
+        ],
+        "default": "0.7"
+      },
+      {
+        "type": "switch",
+        "name": "autoplay",
+        "label": "Autoplay first OP",
+        "default": "true"
+      },
+      {
+        "type": "select",
+        "name": "playerLocation",
+        "label": "Player location",
+        "options": [
+          {
+            "value": "button",
+            "label": "Anime page button"
+          },
+          {
+            "value": "tray",
+            "label": "Tray floating player"
+          },
+          {
+            "value": "both",
+            "label": "Both"
+          }
+        ],
+        "default": "button"
+      }
+    ]
+  },
+  "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/animethemes-new.ts",
+  "plugin": {
+    "version": "1",
+    "permissions": {
+      "scopes": [
+        "storage",
+        "anilist"
+      ],
+      "allow": {
+        "unsafeFlags": [
+          {
+            "flag": "dom-script-manipulation",
+            "reason": "required for the plugin to modify app UI"
+          }
+        ]
+      }
+    }
+  },
+  "isDevelopment": false
+}

@@ -1,0 +1,50 @@
+{
+  "id": "local-manga-anilist-sync",
+  "name": "Local Manga AniList Sync",
+  "version": "1.0.0",
+  "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/local-manga-anilist-sync.json",
+  "language": "typescript",
+  "type": "plugin",
+  "description": "Scans your local manga folder and adds each series to your AniList manga list (Planning) so it appears in Seanime. Uncertain matches are shown in the tray for review.",
+  "author": "Hanekawa",
+  "icon": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/icons/default-extension.svg",
+  "website": "",
+  "readme": "",
+  "notes": "Local-only template. Set MANGA_DIR in the payload and the readPaths in the manifest to your own manga folder before using it.",
+  "lang": "multi",
+  "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/local-manga-anilist-sync.ts",
+  "plugin": {
+    "version": "1",
+    "permissions": {
+      "scopes": [
+        "anilist",
+        "system",
+        "storage",
+        "cron"
+      ],
+      "allow": {
+        "readPaths": [
+          "/mnt/your-drive/manga",
+          "/mnt/your-drive/manga/*"
+        ],
+        "writePaths": [],
+        "commandScopes": [],
+        "networkAccess": {
+          "allowedDomains": [
+            "graphql.anilist.co"
+          ],
+          "reasoning": "Fallback title search against AniList's public API when Seanime's built-in search is unavailable."
+        }
+      }
+    },
+    "systemAllowList": {
+      "allowReadPaths": [
+        "/mnt/your-drive/manga",
+        "/mnt/your-drive/manga/*"
+      ],
+      "allowWritePaths": [],
+      "commandScopes": []
+    }
+  },
+  "isDevelopment": false
+}

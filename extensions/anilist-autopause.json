@@ -1,0 +1,65 @@
+{
+  "id": "anilist-autopause",
+  "name": "Anilist Autopause",
+  "version": "1.0.2",
+  "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/anilist-autopause.json",
+  "language": "typescript",
+  "type": "plugin",
+  "description": "Automatically pause your AniList entries when you stop watching for a set time.",
+  "author": "nnotwen",
+  "icon": "https://raw.githubusercontent.com/nnotwen/n-seanime-extensions/master/plugins/Anilist%20Autopause/icon.png",
+  "website": "https://github.com/nnotwen/n-seanime-extensions",
+  "readme": "",
+  "lang": "en",
+  "userConfig": {
+    "version": 1,
+    "requiresConfig": true,
+    "fields": [
+      {
+        "type": "select",
+        "name": "duration",
+        "label": "Pause Threshold — the period of inactivity before status changes to Paused.",
+        "options": [
+          {
+            "value": "604800000",
+            "label": "Weekly"
+          },
+          {
+            "value": "1209600000",
+            "label": "Biweekly"
+          },
+          {
+            "value": "2592000000",
+            "label": "Monthly"
+          },
+          {
+            "value": "7776000000",
+            "label": "Quarterly"
+          },
+          {
+            "value": "15552000000",
+            "label": "Semiannual"
+          },
+          {
+            "value": "31536000000",
+            "label": "Annual"
+          }
+        ],
+        "default": "1209600000"
+      }
+    ]
+  },
+  "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/anilist-autopause.ts",
+  "plugin": {
+    "version": "1",
+    "permissions": {
+      "scopes": [
+        "anilist",
+        "storage",
+        "database",
+        "anilist-token"
+      ]
+    }
+  },
+  "isDevelopment": false
+}
