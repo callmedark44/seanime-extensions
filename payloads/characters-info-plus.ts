@@ -373,18 +373,24 @@ function init() {
         if (!id) return;
         card.dataset[BOUND_KEY] = "true";
         card.classList.add("cip-character-card");
+        // Only show the character info after the mouse has rested on the card.
+        let hoverTimer: ReturnType<typeof setTimeout> | undefined;
         card.addEventListener("mouseenter", function () {
             clearTimeout(hideTimer);
-            activeCard = card;
-            activeCharacterId = id;
-            showLoading(card);
-            fetchCharacter(id).then(function (character) {
-                if (activeCharacterId === id && onEntryRoute()) renderCharacter(activeCard || card, character);
-            }).catch(function () {
-                if (activeCharacterId === id && onEntryRoute()) renderError(activeCard || card);
-            });
+            clearTimeout(hoverTimer);
+            hoverTimer = setTimeout(function () {
+                activeCard = card;
+                activeCharacterId = id;
+                showLoading(card);
+                fetchCharacter(id).then(function (character) {
+                    if (activeCharacterId === id && onEntryRoute()) renderCharacter(activeCard || card, character);
+                }).catch(function () {
+                    if (activeCharacterId === id && onEntryRoute()) renderError(activeCard || card);
+                });
+            }, 600);
         });
         card.addEventListener("mouseleave", function () {
+            clearTimeout(hoverTimer);
             activeCard = null;
             scheduleHide();
         });
