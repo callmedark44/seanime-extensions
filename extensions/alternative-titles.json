@@ -58,6 +58,15 @@
     "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/alternative-titles.ts",
     "plugin": {
         "version": "1",
-        "permissions": {}
+        "permissions": {
+            "allow": {
+                "unsafeFlags": [
+                    {
+                        "flag": "dom-script-manipulation",
+                        "reason": "Required to reorder the entry page titles in the live DOM."
+                    }
+                ]
+            }
+        }
     }
 }
