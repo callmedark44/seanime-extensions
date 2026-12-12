@@ -1,0 +1,63 @@
+{
+    "id": "alternative-titles",
+    "name": "Alternative Titles",
+    "version": "1.0.5",
+    "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/alternative-titles.json",
+    "language": "typescript",
+    "type": "plugin",
+    "description": "Choose how anime and manga titles are displayed in their respective pages.",
+    "author": "nnotwen",
+    "icon": "https://raw.githubusercontent.com/nnotwen/n-seanime-extensions/master/plugins/Alternative%20Titles/icon.png",
+    "website": "",
+    "readme": "",
+    "lang": "multi",
+    "userConfig": {
+        "version": 2,
+        "requiresConfig": true,
+        "fields": [
+            {
+                "type": "select",
+                "name": "order",
+                "label": "Choose how titles are displayed",
+                "options": [
+                    {
+                        "value": "1",
+                        "label": "Native → Romaji"
+                    },
+                    {
+                        "value": "2",
+                        "label": "Native → English"
+                    },
+                    {
+                        "value": "3",
+                        "label": "Romaji → Native"
+                    },
+                    {
+                        "value": "4",
+                        "label": "Romaji → English"
+                    },
+                    {
+                        "value": "5",
+                        "label": "English → Native"
+                    },
+                    {
+                        "value": "6",
+                        "label": "English → Romaji"
+                    }
+                ],
+                "default": "4"
+            },
+            {
+                "type": "switch",
+                "name": "synonyms",
+                "label": "Include synonyms in the titles",
+                "default": "false"
+            }
+        ]
+    },
+    "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/alternative-titles.ts",
+    "plugin": {
+        "version": "1",
+        "permissions": {}
+    }
+}
