@@ -144,6 +144,7 @@ function init() {
 			fragment AniListNotifUser on User {
 				id
 				name
+				isFollowing
 				avatar { large medium }
 			}
 
@@ -406,7 +407,7 @@ function init() {
 		`;
 
 		const NOTIFICATIONS_PER_PAGE = 25;
-		const PREFETCH_DETAIL_LIMIT = 4;
+		const PREFETCH_DETAIL_LIMIT = 25;
 		const UNREAD_COUNT_SCAN_PAGE_LIMIT = 20;
 		const READ_MARKER_STORAGE_KEY = "anilist-notifications-kolex06:read-marker";
 		const loadingActivityIds = new Set<number>();
@@ -1331,6 +1332,30 @@ function init() {
 			}
 		}
 
+		const TOGGLE_FOLLOW = `
+			mutation ($userId: Int) {
+				ToggleFollow(userId: $userId) {
+					id
+					isFollowing
+				}
+			}
+		`;
+
+		async function toggleFollow(userId: number) {
+			if (!userId) return;
+			try {
+				const data = await anilistFetch(TOGGLE_FOLLOW, { userId });
+				const updated = data?.ToggleFollow;
+				if (!updated) return;
+				notifications.set(notifications.get().map((item) => {
+					if (!item.user || Number(item.user.id) !== userId) return item;
+					return { ...item, user: { ...item.user, isFollowing: !!updated.isFollowing } };
+				}));
+			} catch (err: any) {
+				error.set(err?.message || "Failed to update follow status");
+			}
+		}
+
 		function markLocalRead(id: number) {
 			const current = notifications.get();
 			const target = current.find((item) => item.id === id);
@@ -1416,6 +1441,7 @@ function init() {
 		});
 		webview.channel.on("mark-read-local", (id: number) => void markNotificationRead(Number(id)));
 		webview.channel.on("load-activity-detail", (activityId: number) => loadActivityDetail(Number(activityId)));
+		webview.channel.on("toggle-follow", (userId: number) => void toggleFollow(Number(userId)));
 		webview.channel.on("open-url", (url: string) => openAniListUrl(url));
 		webview.channel.on("open-seanime-media", (value: any) => openSeanimeMedia(value));
 
@@ -2176,7 +2202,8 @@ function init() {
 							check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
 							external: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
 							close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
-							chevron: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'
+							chevron: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+							'user-plus': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21a8 8 0 0 1 13.3-6"/><circle cx="10" cy="8" r="5"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>'
 						};
 
 						function create(tag, className, text) {
@@ -2883,6 +2910,12 @@ function init() {
 							var card = create('button', 'notification' + (item.unread ? ' unread' : '') + (isOpen ? ' open' : ''));
 							card.type = 'button';
 							card.onclick = function() {
+								// Clicking the expanded card again collapses it.
+								if (state.selectedId === item.id) {
+									state.selectedId = null;
+									render();
+									return;
+								}
 								state.selectedId = item.id;
 								send('mark-read-local', item.id);
 								if (shouldLoadActivityDetail(item)) {
@@ -3096,6 +3129,18 @@ function init() {
 							actionItems.forEach(function(action) {
 								actions.appendChild(linkButton(action.url, action.primary ? 'btn btn-primary' : 'btn', 'external', action.label, action.title));
 							});
+
+							if (item.user && item.user.id && Number(item.user.id) !== Number(state.viewerId || 0)) {
+								var followBtn = create('button', 'btn');
+								followBtn.type = 'button';
+								followBtn.appendChild(iconNode('user-plus'));
+								var following = !!item.user.isFollowing;
+								followBtn.appendChild(document.createTextNode((following ? 'Unfollow @' : 'Follow @') + (item.user.name || 'user')));
+								followBtn.onclick = function() {
+									send('toggle-follow', item.user.id);
+								};
+								actions.appendChild(followBtn);
+							}
 
 							sheet.appendChild(head);
 							sheet.appendChild(body);
