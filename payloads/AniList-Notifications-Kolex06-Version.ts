@@ -144,7 +144,6 @@ function init() {
 			fragment AniListNotifUser on User {
 				id
 				name
-				isFollowing
 				avatar { large medium }
 			}
 
@@ -205,7 +204,7 @@ function init() {
 						}
 						... on FollowingNotification {
 							id type userId context createdAt
-							user { ...AniListNotifUser }
+							user { ...AniListNotifUser isFollowing }
 						}
 						... on ActivityMessageNotification {
 							id type userId activityId context createdAt
