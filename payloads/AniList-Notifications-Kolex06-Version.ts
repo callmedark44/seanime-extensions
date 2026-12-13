@@ -1191,8 +1191,8 @@ function init() {
 			if (!item.activity.siteUrl) return true;
 			if ((type === "ACTIVITY_REPLY" || type === "ACTIVITY_REPLY_SUBSCRIBED" || type === "ACTIVITY_REPLY_LIKE") && !Array.isArray(item.activity.replies)) return true;
 			if ((item.activity.status || item.activity.progress) && !item.activity.media) return true;
-			if (type === "ACTIVITY_LIKE" && !item.activity.media && !item.activity.text && !item.activity.message) return true;
-			if (type.indexOf("LIKE") !== -1 && !item.activity.media && !item.activity.text && !item.activity.message) return true;
+			if (type === "ACTIVITY_LIKE" && !item.activity.media) return true;
+			if (type.indexOf("LIKE") !== -1 && !item.activity.media) return true;
 			return false;
 		}
 
@@ -2690,7 +2690,7 @@ function init() {
 							if ((type === 'ACTIVITY_REPLY' || type === 'ACTIVITY_REPLY_SUBSCRIBED') && !Array.isArray(item.activity.replies)) return true;
 							if (type === 'ACTIVITY_REPLY_LIKE' && !Array.isArray(item.activity.replies)) return true;
 							if (type.indexOf('LIKE') !== -1 && !item.activity.siteUrl) return true;
-							if (type === 'ACTIVITY_LIKE' && !item.activity.media && !item.activity.text && !item.activity.message) return true;
+							if (type === 'ACTIVITY_LIKE' && !item.activity.media) return true;
 							return false;
 						}
 
