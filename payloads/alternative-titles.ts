@@ -16,7 +16,7 @@ function init() {
     if (window.__alternativeTitlesVersion === VERSION) return;
     window.__alternativeTitlesVersion = VERSION;
 
-    const ORDER = ${"order"};
+    const ORDER = ${order};
     const INCLUDE_SYNONYMS = ${includeSynonyms ? "true" : "false"};
 
     const ORDER_MAP = {
