@@ -12,7 +12,7 @@ function init() {
 (function () {
     "use strict";
 
-    const VERSION = "2";
+    const VERSION = "3";
     if (window.__alternativeTitlesVersion === VERSION) return;
     window.__alternativeTitlesVersion = VERSION;
 
@@ -28,9 +28,30 @@ function init() {
         "6": ["english", "romaji", "native"],
     };
 
+    const STYLE_ID = "alternative-titles-style";
+    const ATTR_TITLE = "data-alt-title";
+    const ATTR_SYNS = "data-alt-title-synonyms";
+    const ATTR_ACTIVE = "data-alt-title-active";
+
+    function installStyles() {
+        if (document.getElementById(STYLE_ID)) return;
+        const style = document.createElement("style");
+        style.id = STYLE_ID;
+        // Attributes are used instead of replacing text nodes: React re-renders
+        // the title element and would revert any manual text change.
+        style.textContent = [
+            "[" + ATTR_ACTIVE + "] > * { visibility: hidden !important; }",
+            "[" + ATTR_ACTIVE + "]::after { content: attr(" + ATTR_TITLE + "); display: block; }",
+            "[" + ATTR_SYNS + "]::before { content: attr(" + ATTR_SYNS + "); display: block; margin-top: 2px; opacity: .6; font-size: .6em; font-style: italic; line-height: 1.4; }",
+        ].join("\\n");
+        document.head.appendChild(style);
+    }
+
     let scanTimer = null;
 
     function applyTitles() {
+        installStyles();
+
         const page = document.querySelector("[data-anime-entry-page], [data-manga-entry-page]");
         if (!page) return;
 
@@ -42,49 +63,26 @@ function init() {
         }
         if (!media || !media.title) return;
 
-        const container = page.querySelector("[data-media-page-header-entry-details-title-container]");
+        const container = page.querySelector("[data-media-page-header-entry-details-title-container] > div");
         if (!container) return;
 
         const sequence = ORDER_MAP[ORDER] || ORDER_MAP["4"];
         const picked = sequence.map(function (k) { return media.title[k]; }).filter(Boolean);
         if (!picked.length) return;
 
-        const appliedKey = ORDER + "|" + (media.id || "");
-        if (container.dataset.altTitlesApplied === appliedKey) return;
-
-        // Main title: TextGenerateEffect root div (spans animate in; plain text
-        // replaces them so our title stays put).
-        const mainEl = container.querySelector(":scope > div");
-        if (mainEl && mainEl.textContent.trim() !== picked[0]) {
-            mainEl.textContent = picked[0];
+        if (container.getAttribute(ATTR_TITLE) !== picked[0]) {
+            container.setAttribute(ATTR_TITLE, picked[0]);
+        }
+        if (!container.hasAttribute(ATTR_ACTIVE)) {
+            container.setAttribute(ATTR_ACTIVE, "true");
         }
 
-        // Subtitle: first paragraph under the title.
-        const subEl = container.querySelector(":scope > p");
-        if (picked[1]) {
-            if (subEl) {
-                if (subEl.textContent.trim() !== picked[1]) subEl.textContent = picked[1];
-            } else if (mainEl) {
-                const p = document.createElement("p");
-                p.className = "text-[--muted] line-clamp-1 font-bold text-md 2xl:text-[1.4rem] text-center lg:text-left xl:max-w-[50vw]";
-                p.textContent = picked[1];
-                mainEl.after(p);
-            }
+        const synonyms = INCLUDE_SYNONYMS ? [picked[2]].concat(media.synonyms || []).filter(Boolean).join(", ") : "";
+        if (synonyms) {
+            if (container.getAttribute(ATTR_SYNS) !== synonyms) container.setAttribute(ATTR_SYNS, synonyms);
+        } else if (container.hasAttribute(ATTR_SYNS)) {
+            container.removeAttribute(ATTR_SYNS);
         }
-
-        if (INCLUDE_SYNONYMS) {
-            let synEl = container.querySelector("[data-alt-titles-synonyms]");
-            const text = [picked[2]].concat(media.synonyms || []).filter(Boolean).join(", ");
-            if (!synEl) {
-                synEl = document.createElement("p");
-                synEl.setAttribute("data-alt-titles-synonyms", "true");
-                synEl.className = "synonyms text-sm italic text-[--muted] font-semibold line-clamp-2 text-center lg:text-left xl:max-w-[50vw]";
-                (subEl || mainEl).after(synEl);
-            }
-            if (text && synEl.textContent !== text) synEl.textContent = text;
-        }
-
-        container.dataset.altTitlesApplied = appliedKey;
     }
 
     function scheduleScan() {
@@ -93,7 +91,7 @@ function init() {
     }
 
     const observer = new MutationObserver(scheduleScan);
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    observer.observe(document.body, { childList: true, subtree: true });
     applyTitles();
 })();
 `);
