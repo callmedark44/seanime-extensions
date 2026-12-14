@@ -406,11 +406,14 @@ function init() {
 		`;
 
 		const NOTIFICATIONS_PER_PAGE = 25;
-		const PREFETCH_DETAIL_LIMIT = 25;
+		const PREFETCH_DETAIL_LIMIT = 8;
+		const PREFETCH_DELAY_MS = 500;
 		const UNREAD_COUNT_SCAN_PAGE_LIMIT = 20;
 		const READ_MARKER_STORAGE_KEY = "anilist-notifications-kolex06:read-marker";
 		const loadingActivityIds = new Set<number>();
 		const prefetchedActivityIds = new Set<number>();
+		// activityId -> media, so a cover is only ever fetched once per session.
+		const mediaCache = new Map<number, any>();
 
 		function plainText(value: any): string {
 			return String(value || "")
@@ -1221,7 +1224,7 @@ function init() {
 			let loaded = 0;
 			for (const item of items) {
 				const id = Number(item.activityId || 0);
-				if (!id || loadingActivityIds.has(id) || prefetchedActivityIds.has(id) || !shouldPrefetchActivityDetail(item)) continue;
+				if (!id || loadingActivityIds.has(id) || prefetchedActivityIds.has(id) || mediaCache.has(id) || !shouldPrefetchActivityDetail(item)) continue;
 
 				loadingActivityIds.add(id);
 				try {
@@ -1233,6 +1236,8 @@ function init() {
 
 				loaded += 1;
 				if (loaded >= PREFETCH_DETAIL_LIMIT || isAniListRateLimited()) break;
+				// Space requests out so a page of notifications cannot burst the rate limit.
+				await new Promise((resolve) => setTimeout(resolve, PREFETCH_DELAY_MS));
 			}
 		}
 
@@ -1315,15 +1320,19 @@ function init() {
 				const activity = data?.Activity;
 				if (!activity) return;
 
+				if (activity.media) mediaCache.set(id, activity.media);
+
 				notifications.set(notifications.get().map((item) => {
 					if (Number(item.activityId || item.activity?.id || 0) !== id) return item;
 
+					const merged = {
+						...(item.activity || {}),
+						...activity,
+					};
+					if (!merged.media && mediaCache.has(id)) merged.media = mediaCache.get(id);
 					return {
 						...item,
-						activity: {
-							...(item.activity || {}),
-							...activity,
-						},
+						activity: merged,
 					};
 				}));
 			} catch (err: any) {
@@ -2408,8 +2417,23 @@ function init() {
 							return media.title.english || media.title.romaji || media.title.native || '';
 						}
 
+						// Covers/thumbnails are cached in localStorage so they survive restarts
+						// and are never fetched from AniList twice.
+						var MEDIA_CACHE_KEY = 'anilist-notifications-kolex06:media-v1';
+						var mediaCache = (function () {
+							try { return JSON.parse(localStorage.getItem(MEDIA_CACHE_KEY) || '{}') || {}; } catch (_) { return {}; }
+						})();
+						function cacheMedia(activityId, media) {
+							if (!activityId || !media || mediaCache[activityId]) return;
+							mediaCache[activityId] = media;
+							try { localStorage.setItem(MEDIA_CACHE_KEY, JSON.stringify(mediaCache)); } catch (_) {}
+						}
+
 						function itemMedia(item) {
-							return item && (item.media || (item.activity && item.activity.media)) || null;
+							var media = item && (item.media || (item.activity && item.activity.media)) || null;
+							if (!media && item && item.activityId) media = mediaCache[item.activityId] || null;
+							if (media && item && item.activityId) cacheMedia(item.activityId, media);
+							return media;
 						}
 
 						function mediaUrl(media) {
