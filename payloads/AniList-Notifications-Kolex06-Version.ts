@@ -406,12 +406,9 @@ function init() {
 		`;
 
 		const NOTIFICATIONS_PER_PAGE = 25;
-		const PREFETCH_DETAIL_LIMIT = 8;
-		const PREFETCH_DELAY_MS = 500;
 		const UNREAD_COUNT_SCAN_PAGE_LIMIT = 20;
 		const READ_MARKER_STORAGE_KEY = "anilist-notifications-kolex06:read-marker";
 		const loadingActivityIds = new Set<number>();
-		const prefetchedActivityIds = new Set<number>();
 		// activityId -> media, so a cover is only ever fetched once per session.
 		const mediaCache = new Map<number, any>();
 
@@ -1186,19 +1183,6 @@ function init() {
 			return null;
 		}
 
-		function shouldPrefetchActivityDetail(item: AniListNotification): boolean {
-			if (!item || !item.activityId) return false;
-			const type = String(item.type || "");
-			if (type.indexOf("ACTIVITY_") !== 0) return false;
-			if (!item.activity) return true;
-			if (!item.activity.siteUrl) return true;
-			if ((type === "ACTIVITY_REPLY" || type === "ACTIVITY_REPLY_SUBSCRIBED" || type === "ACTIVITY_REPLY_LIKE") && !Array.isArray(item.activity.replies)) return true;
-			if ((item.activity.status || item.activity.progress) && !item.activity.media) return true;
-			if (type === "ACTIVITY_LIKE" && !item.activity.media) return true;
-			if (type.indexOf("LIKE") !== -1 && !item.activity.media) return true;
-			return false;
-		}
-
 		function mergeNotifications(existing: AniListNotification[], incoming: AniListNotification[]) {
 			const byId = new Map<number, AniListNotification>();
 			for (const item of existing) byId.set(Number(item.id), item);
@@ -1217,28 +1201,6 @@ function init() {
 			}
 
 			return Array.from(byId.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-		}
-
-		async function prefetchActivityDetails(items: AniListNotification[]) {
-			if (isAniListRateLimited()) return;
-			let loaded = 0;
-			for (const item of items) {
-				const id = Number(item.activityId || 0);
-				if (!id || loadingActivityIds.has(id) || prefetchedActivityIds.has(id) || mediaCache.has(id) || !shouldPrefetchActivityDetail(item)) continue;
-
-				loadingActivityIds.add(id);
-				try {
-					await loadActivityDetail(id, true);
-					prefetchedActivityIds.add(id);
-				} finally {
-					loadingActivityIds.delete(id);
-				}
-
-				loaded += 1;
-				if (loaded >= PREFETCH_DETAIL_LIMIT || isAniListRateLimited()) break;
-				// Space requests out so a page of notifications cannot burst the rate limit.
-				await new Promise((resolve) => setTimeout(resolve, PREFETCH_DELAY_MS));
-			}
 		}
 
 		async function fetchNotifications(resetNotificationCount = false, page = 1, append = false) {
@@ -1299,7 +1261,6 @@ function init() {
 				showNewNotificationPopup(toastItems);
 				rememberNotifications(items);
 				hasLoadedNotifications = true;
-				void prefetchActivityDetails(items);
 			} catch (err: any) {
 				error.set(err?.message || "Failed to fetch AniList notifications");
 			} finally {
@@ -1313,7 +1274,19 @@ function init() {
 
 		async function loadActivityDetail(activityId: number, quiet = false) {
 			const id = Number(activityId || 0);
-			if (!id) return;
+			if (!id || loadingActivityIds.has(id)) return;
+
+			// Already fetched once this session: reuse cached media, no AniList traffic.
+			if (mediaCache.has(id)) {
+				const cached = mediaCache.get(id);
+				notifications.set(notifications.get().map((item) => {
+					if (Number(item.activityId || item.activity?.id || 0) !== id || item.activity?.media) return item;
+					return { ...item, activity: { ...(item.activity || {}), media: cached } };
+				}));
+				return;
+			}
+
+			loadingActivityIds.add(id);
 
 			try {
 				const data = await anilistFetch(GET_ACTIVITY_DETAIL, { id });
@@ -1337,6 +1310,8 @@ function init() {
 				}));
 			} catch (err: any) {
 				if (!quiet) error.set(err?.message || "Failed to load AniList activity details");
+			} finally {
+				loadingActivityIds.delete(id);
 			}
 		}
 
@@ -2203,6 +2178,9 @@ function init() {
 							lastUpdated: "",
 							selectedId: null
 						};
+						// activityIds whose detail was already requested this session (visible-card fetches are once-only).
+						var requestedDetailIds = {};
+						var detailObserver = null;
 
 						var icons = {
 							bell: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 6.2-2.6 8.2-3.2 8.7a.7.7 0 0 0 .4 1.3h17.6a.7.7 0 0 0 .4-1.3C20.6 16.2 18 14.2 18 8Z"/><path d="M10 21h4"/></svg>',
@@ -2932,6 +2910,7 @@ function init() {
 							var isOpen = state.selectedId === item.id;
 							var card = create('button', 'notification' + (item.unread ? ' unread' : '') + (isOpen ? ' open' : ''));
 							card.type = 'button';
+							card.setAttribute('data-notif-id', String(item.id));
 							card.onclick = function() {
 								// Clicking the expanded card again collapses it.
 								if (state.selectedId === item.id) {
@@ -2967,10 +2946,11 @@ function init() {
 								main.appendChild(preview);
 							}
 
-							var media = mediaTitle(item.media) || mediaTitle(item.activity && item.activity.media);
+							var pillMedia = itemMedia(item);
+							var media = mediaTitle(pillMedia);
 							if (media) {
 								var pill = create('div', 'media-pill');
-								var mediaSource = item.media || (item.activity && item.activity.media) || null;
+								var mediaSource = pillMedia;
 								var cover = mediaSource && mediaSource.coverImage ? mediaSource.coverImage.medium || mediaSource.coverImage.large : '';
 								if (cover) {
 									var img = document.createElement('img');
@@ -3186,7 +3166,29 @@ function init() {
 							root.appendChild(stateBox);
 						}
 
+						function observeVisibleCards(list) {
+							if (detailObserver) { detailObserver.disconnect(); detailObserver = null; }
+							if (!('IntersectionObserver' in window)) return;
+							detailObserver = new IntersectionObserver(function(entries) {
+								entries.forEach(function(entry) {
+									if (!entry.isIntersecting) return;
+									var id = Number(entry.target.getAttribute('data-notif-id') || 0);
+									var item = null;
+									for (var i = 0; i < state.notifications.length; i++) {
+										if (Number(state.notifications[i].id) === id) { item = state.notifications[i]; break; }
+									}
+									if (!item || !item.activityId || requestedDetailIds[item.activityId]) return;
+									if (itemMedia(item)) return;
+									if (!shouldLoadActivityDetail(item)) return;
+									requestedDetailIds[item.activityId] = true;
+									send('load-activity-detail', item.activityId);
+								});
+							}, { rootMargin: '0px', threshold: 0 });
+							list.querySelectorAll('.notification').forEach(function(card) { detailObserver.observe(card); });
+						}
+						
 						function render() {
+							if (detailObserver) { detailObserver.disconnect(); detailObserver = null; }
 							var root = document.getElementById('app');
 							root.textContent = '';
 							renderHeader(root);
@@ -3217,6 +3219,7 @@ function init() {
 								}
 							});
 							root.appendChild(list);
+							observeVisibleCards(list);
 
 							if (state.hasNextPage) {
 								var moreRow = create('div', 'load-more-row');

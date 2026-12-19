@@ -32,7 +32,7 @@
   {
     "id": "AniList-Notifications-Kolex06-Version",
     "name": "AniList Notifications Kolex06-Version",
-    "version": "1.0.18",
+    "version": "1.0.19",
     "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/AniList-Notifications-Kolex06-Version.json",
     "language": "typescript",
     "type": "plugin",
