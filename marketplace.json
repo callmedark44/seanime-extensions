@@ -208,5 +208,20 @@
     "readme": "",
     "notes": "Local fix: removed unsupported URLSearchParams, switched search to /search/data, absolute chapter URLs. Hardened: validates series/chapter IDs, only allows http(s) image URLs (HTTPS is not forced), and guards HTML parse failures. Uses Seanime's chapter/page cache, so the existing Clear cache button clears it.",
     "lang": "en"
+  },
+  {
+    "id": "mangadex",
+    "name": "MangaDex",
+    "version": "1.1.0",
+    "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/mangadex.json",
+    "language": "typescript",
+    "type": "manga-provider",
+    "description": "Integrates MangaDex as a manga provider for Seanime.",
+    "author": "Faddix",
+    "icon": "https://raw.githubusercontent.com/faddix/seanime-mangadex/main/src/mangadex-logo.png",
+    "website": "",
+    "readme": "",
+    "notes": "Local fix: external chapters (e.g. English chapters licensed to MANGA Plus, listed on MangaDex with 0/1 pages) are no longer dropped from the chapter list. MANGA Plus viewer chapters are read in-app at super_high quality via the MangaPlus viewer API (XOR-descrambled in the provider, returned as data URLs; downloads of those chapters do not work). Other external chapters error with the publisher link. Original provider by Faddix.",
+    "lang": "multi"
   }
 ]

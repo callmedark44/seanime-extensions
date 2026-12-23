@@ -39,6 +39,7 @@ Seanime does not install plugins from a repository URL; install plugins individu
 | Marketplace+ | `Marketplace-Plus` | plugin | bas1874 |
 | Nyaa | `nyaa` | anime-torrent-provider | Island |
 | WeebCentral | `weebcentral` | manga-provider | Island |
+| MangaDex | `mangadex` | manga-provider | Faddix |
 
 ## Notes
 

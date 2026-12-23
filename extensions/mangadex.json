@@ -1,0 +1,87 @@
+{
+  "id": "mangadex",
+  "name": "MangaDex",
+  "version": "1.1.0",
+  "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/mangadex.json",
+  "language": "typescript",
+  "type": "manga-provider",
+  "description": "Integrates MangaDex as a manga provider for Seanime.",
+  "author": "Faddix",
+  "icon": "https://raw.githubusercontent.com/faddix/seanime-mangadex/main/src/mangadex-logo.png",
+  "website": "",
+  "readme": "",
+  "lang": "multi",
+  "notes": "Local fix: external chapters (e.g. English chapters licensed to MANGA Plus, listed on MangaDex with 0/1 pages) are no longer dropped from the chapter list. MANGA Plus viewer chapters are read in-app at super_high quality via the MangaPlus viewer API (XOR-descrambled in the provider, returned as data URLs; downloads of those chapters do not work). Other external chapters error with the publisher link. Original provider by Faddix.",
+  "userConfig": {
+    "version": 3,
+    "requiresConfig": false,
+    "fields": [
+      {
+        "type": "text",
+        "name": "apiURL",
+        "label": "MangaDex API URL",
+        "default": "https://api.mangadex.org"
+      },
+      {
+        "type": "switch",
+        "name": "includeAdultContent",
+        "label": "Include adult content",
+        "default": "true"
+      },
+      {
+        "type": "select",
+        "name": "chapterLanguage",
+        "label": "Chapter language",
+        "options": [
+          {
+            "value": "all",
+            "label": "All languages"
+          },
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "es",
+            "label": "Spanish"
+          },
+          {
+            "value": "es-la",
+            "label": "Spanish (Latin America)"
+          },
+          {
+            "value": "pt-br",
+            "label": "Portuguese (Brazil)"
+          },
+          {
+            "value": "fr",
+            "label": "French"
+          },
+          {
+            "value": "de",
+            "label": "German"
+          },
+          {
+            "value": "it",
+            "label": "Italian"
+          },
+          {
+            "value": "ja",
+            "label": "Japanese"
+          },
+          {
+            "value": "ko",
+            "label": "Korean"
+          },
+          {
+            "value": "zh",
+            "label": "Chinese"
+          }
+        ],
+        "default": "all"
+      }
+    ]
+  },
+  "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/mangadex.ts",
+  "isDevelopment": false
+}
