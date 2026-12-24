@@ -169,8 +169,8 @@ function init() {
                     : "ip.parentNode.insertBefore(wr, ip);ip.style.display='none';") +
 
                 "var ANILIST_ID="     + JSON.stringify(anilistId)       + ";" +
-                "var INITIAL_VOLUME=" + s.volume                        + ";" +
-                "var AUTOPLAY="       + s.autoplay                      + ";" +
+                "var INITIAL_VOLUME=" + JSON.stringify(Number(s.volume) || 0) + ";" +
+                "var AUTOPLAY=" + JSON.stringify(s.autoplay === true || s.autoplay === "true") + ";" +
                 "var PROVIDER="       + JSON.stringify(s.provider)      + ";" +
                 "var MANUAL_MATCHES=" + JSON.stringify(s.manualMatches) + ";" +
                 PLAYER_JS_BODY +

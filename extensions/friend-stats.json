@@ -1,7 +1,7 @@
 {
   "id": "friend-stats",
   "name": "Friend stats",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/friend-stats.json",
   "language": "typescript",
   "type": "plugin",
@@ -33,7 +33,7 @@
                 "value": "start"
               },
               {
-                "validator": "^https://anilist\\.co/user/.*$"
+                "validator": "^https://anilist\\.co/user/[A-Za-z0-9_-]+/?$"
               }
             ]
           },
@@ -41,7 +41,7 @@
             "command": "open",
             "args": [
               {
-                "validator": "^https://anilist\\.co/user/.*$"
+                "validator": "^https://anilist\\.co/user/[A-Za-z0-9_-]+/?$"
               }
             ]
           },
@@ -49,7 +49,7 @@
             "command": "xdg-open",
             "args": [
               {
-                "validator": "^https://anilist\\.co/user/.*$"
+                "validator": "^https://anilist\\.co/user/[A-Za-z0-9_-]+/?$"
               }
             ]
           }

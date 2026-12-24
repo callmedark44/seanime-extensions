@@ -32,7 +32,7 @@
   {
     "id": "AniList-Notifications-Kolex06-Version",
     "name": "AniList Notifications Kolex06-Version",
-    "version": "1.0.19",
+    "version": "1.0.20",
     "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/AniList-Notifications-Kolex06-Version.json",
     "language": "typescript",
     "type": "plugin",
@@ -92,7 +92,7 @@
   {
     "id": "animethemes-new",
     "name": "AnimeThemes Player (NEW)",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/animethemes-new.json",
     "language": "typescript",
     "type": "plugin",
@@ -122,7 +122,7 @@
   {
     "id": "friend-stats",
     "name": "Friend stats",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/friend-stats.json",
     "language": "typescript",
     "type": "plugin",
@@ -222,6 +222,20 @@
     "website": "",
     "readme": "",
     "notes": "Local fix: external chapters (e.g. English chapters licensed to MANGA Plus, listed on MangaDex with 0/1 pages) are no longer dropped from the chapter list. MANGA Plus viewer chapters are read in-app at super_high quality via the MangaPlus viewer API (XOR-descrambled in the provider, returned as data URLs; downloads of those chapters do not work). Other external chapters error with the publisher link. Original provider by Faddix.",
+    "lang": "multi"
+  },
+  {
+    "id": "mangadex-source",
+    "name": "MangaDex",
+    "version": "1.0.2",
+    "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/mangadex-source.json",
+    "language": "typescript",
+    "type": "custom-source",
+    "description": "Implements MangaDex as a custom source.",
+    "author": "jabifx",
+    "icon": "https://raw.githubusercontent.com/dot-fx/seanime-extensions/master/src/MangaDexSource/icon.ico",
+    "website": "",
+    "readme": "",
     "lang": "multi"
   }
 ]

@@ -1,0 +1,16 @@
+{
+  "id": "mangadex-source",
+  "name": "MangaDex",
+  "version": "1.0.2",
+  "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/mangadex-source.json",
+  "language": "typescript",
+  "type": "custom-source",
+  "description": "Implements MangaDex as a custom source.",
+  "author": "jabifx",
+  "icon": "https://raw.githubusercontent.com/dot-fx/seanime-extensions/master/src/MangaDexSource/icon.ico",
+  "website": "",
+  "readme": "",
+  "lang": "multi",
+  "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/mangadex-source.ts",
+  "notes": "Local fixes: empty search browses latest instead of failing with HTTP 400; real API totals; original-resolution cover for extraLarge."
+}

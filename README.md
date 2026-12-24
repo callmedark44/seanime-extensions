@@ -40,6 +40,7 @@ Seanime does not install plugins from a repository URL; install plugins individu
 | Nyaa | `nyaa` | anime-torrent-provider | Island |
 | WeebCentral | `weebcentral` | manga-provider | Island |
 | MangaDex | `mangadex` | manga-provider | Faddix |
+| MangaDex (custom source) | `mangadex-source` | custom-source | jabifx |
 
 ## Notes
 

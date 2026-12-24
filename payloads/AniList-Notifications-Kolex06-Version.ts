@@ -2207,9 +2207,10 @@ function init() {
 
 						function stripHtml(value) {
 							if (!value) return '';
-							var div = document.createElement('div');
-							div.innerHTML = String(value);
-							return (div.textContent || div.innerText || '').trim();
+							var text = String(value).replace(/<[^>]*>/g, ' ');
+							var ta = document.createElement('textarea');
+							ta.innerHTML = text;
+							return (ta.value || '').trim();
 						}
 
 						function normalizeText(value) {
@@ -2404,6 +2405,8 @@ function init() {
 						function cacheMedia(activityId, media) {
 							if (!activityId || !media || mediaCache[activityId]) return;
 							mediaCache[activityId] = media;
+							var keys = Object.keys(mediaCache);
+							while (keys.length > 200) { delete mediaCache[keys.shift()]; }
 							try { localStorage.setItem(MEDIA_CACHE_KEY, JSON.stringify(mediaCache)); } catch (_) {}
 						}
 
