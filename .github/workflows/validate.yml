@@ -1,0 +1,44 @@
+name: Validate marketplace consistency
+
+# marketplace.json, extensions/*.json, payloads/, repository.json and the
+# README table must agree; scripts/validate.py is the single check (stdlib
+# python only). It caught real drift when added: alternative-titles had a
+# manifest and payload but no marketplace/README entry.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "marketplace.json"
+      - "repository.json"
+      - "extensions/**"
+      - "payloads/**"
+      - "README.md"
+      - "scripts/validate.py"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    paths:
+      - "marketplace.json"
+      - "repository.json"
+      - "extensions/**"
+      - "payloads/**"
+      - "README.md"
+      - "scripts/validate.py"
+      - ".github/workflows/validate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Validate marketplace consistency
+        run: python3 scripts/validate.py

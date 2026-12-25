@@ -12,5 +12,6 @@
   "readme": "",
   "lang": "multi",
   "payloadURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/payloads/mangadex-source.ts",
-  "notes": "Local fixes: empty search browses latest instead of failing with HTTP 400; real API totals; original-resolution cover for extraLarge."
+  "notes": "Local fixes: empty search browses latest instead of failing with HTTP 400; real API totals; original-resolution cover for extraLarge.",
+  "isDevelopment": false
 }

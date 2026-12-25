@@ -1,6 +1,8 @@
 {
   "urls": [
     "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/nyaa.json",
-    "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/weebcentral.json"
+    "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/weebcentral.json",
+    "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/mangadex.json",
+    "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/mangadex-source.json"
   ]
 }
