@@ -23,11 +23,7 @@ function init() {
 		};
 
 		const Private = {
-			id: "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-				const r = (Math.random() * 16) | 0;
-				const v = c === "x" ? r : (r & 0x3) | 0x8;
-				return v.toString(16);
-			}),
+			id: "anilist-private-media",
 			get store() {
 				return $store.getOrSet(this.id, () => [] as number[]);
 			},
@@ -77,12 +73,14 @@ function init() {
 				type media = $app.AL_BaseAnime | $app.AL_BaseManga;
 				type EntryWithMedia = listEntries & { media: media; private: boolean };
 
+				const ids = new Set<number>(this.store);
 				for (const mediaType of ["Anime", "Manga"] as const) {
 					($anilist[`get${mediaType}Collection`](false).MediaListCollection?.lists ?? [])
 						.flatMap((list) => list.entries)
 						.filter((entry): entry is EntryWithMedia => Boolean(entry?.media && entry?.private?.valueOf()))
-						.forEach((entry) => $store.set(this.id, [...new Set([...this.store, entry.media.id])]));
+						.forEach((entry) => ids.add(entry.media.id));
 				}
+				$store.set(this.id, [...ids]);
 			},
 		};
 

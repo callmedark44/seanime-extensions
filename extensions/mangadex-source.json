@@ -1,7 +1,7 @@
 {
   "id": "mangadex-source",
-  "name": "MangaDex",
-  "version": "1.0.2",
+  "name": "MangaDex (custom source)",
+  "version": "1.0.3",
   "manifestURI": "https://raw.githubusercontent.com/callmedark44/seanime-extensions/main/extensions/mangadex-source.json",
   "language": "typescript",
   "type": "custom-source",

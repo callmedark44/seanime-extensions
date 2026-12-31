@@ -374,7 +374,7 @@ function init() {
         card.dataset[BOUND_KEY] = "true";
         card.classList.add("cip-character-card");
         // Only show the character info after the mouse has rested on the card.
-        let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+        let hoverTimer;
         card.addEventListener("mouseenter", function () {
             clearTimeout(hideTimer);
             clearTimeout(hoverTimer);

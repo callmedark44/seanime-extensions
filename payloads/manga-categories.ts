@@ -23,7 +23,7 @@ function init() {
 
         // ---------- Persistent data ----------
         const storedCats = $storage.get<string[]>("categories")
-        const categories = ctx.state<string[]>(storedCats && storedCats.length ? storedCats : ["Priority", "Updating"])
+        const categories = ctx.state<string[]>(Array.isArray(storedCats) ? storedCats : ["Priority", "Updating"])
         const assignments = ctx.state<Record<string, string>>($storage.get<Record<string, string>>("assignments") || {})
         const titles = ctx.state<Record<string, string>>($storage.get<Record<string, string>>("titles") || {})
         // English titles read straight off the manga page (works for manga that are not in the collection,

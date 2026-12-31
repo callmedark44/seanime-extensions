@@ -236,6 +236,7 @@ function init() {
         const run = async (manual: boolean) => {
             if (running) return
             running = true
+            useDirect = false // retry built-in route each scan
             try {
                 status.set("Scanning...")
                 let folders: string[]
@@ -256,9 +257,11 @@ function init() {
                 }
 
                 let listed: Record<number, boolean> = {}
+                let listedOk = true
                 try {
                     listed = await listedIds()
                 } catch (e: any) {
+                    listedOk = false // unknown list state: review-only, never auto-add
                     console.log("[local-manga-sync] could not read manga collection: " + e)
                 }
                 const map = loadMap()
@@ -289,11 +292,12 @@ function init() {
                     }
 
                     const best = ranked[0]
+                    const clearWinner = best && (!ranked[1] || best.score - ranked[1].score >= 0.02 || ranked[1].id === best.id)
                     if (!best) {
                         newReview.push({ folder, candidates: [] })
-                    } else if (best.score >= AUTO_ACCEPT_SCORE && listed[best.id]) {
+                    } else if (clearWinner && best.score >= AUTO_ACCEPT_SCORE && listedOk && listed[best.id]) {
                         map[folder] = best.id // already on the list, just remember it
-                    } else if (best.score >= AUTO_ACCEPT_SCORE && autoAdd.get()) {
+                    } else if (clearWinner && best.score >= AUTO_ACCEPT_SCORE && listedOk && autoAdd.get()) {
                         pendingAdds[folder] = best.id
                     } else {
                         newReview.push({ folder, candidates: ranked.slice(0, MAX_CANDIDATES) })

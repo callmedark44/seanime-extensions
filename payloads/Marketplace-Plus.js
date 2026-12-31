@@ -295,7 +295,7 @@ function init() {
         function xml(v) {
             return (v == null ? "" : String(v))
                 .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
         }
         function labelFor(menu, val) {
             for (var i = 0; i < menu.length; i++) if (menu[i][0] === val) return menu[i][1]
@@ -661,7 +661,7 @@ function init() {
             var st = statusOf(entry)
             var chips = ""
             if (STATUS_TEXT[st]) chips += chip(STATUS_TEXT[st], "mplus-" + st)
-            if (!entry.flags) chips += chip("Unscanned", "mplus-ver")
+            if (entry.flags == null) chips += chip("Unscanned", "mplus-ver")
             if (chips) rows += infoRow("Status", chips)
             var n = starsOf(entry)
             if (n > 0) rows += infoRow("Stars", xml("★ " + n))
@@ -671,7 +671,7 @@ function init() {
             if (up) rows += infoRow("Updated", xml(up))
             if (entry.scannedOnVersion) rows += infoRow("Scanned on", xml("Seanime v" + String(entry.scannedOnVersion)))
             if (entry.lastWorkingVersion) rows += infoRow("Last working", xml("v" + String(entry.lastWorkingVersion)))
-            if (entry.flags) {
+            if (entry.flags != null) {
                 var flags = xml(String(entry.flags)) + " detections"
                 if (entry.permalink) flags = "<a class='mplus-vt' href='" + xml(String(entry.permalink)) + "' target='_blank' rel='noreferrer'>" + flags + "</a>"
                 rows += infoRow("VirusTotal", flags)
@@ -1330,7 +1330,9 @@ function init() {
                 if (res.ok) {
                     var data = res.json()
                     if (Array.isArray(data)) {
+                        data = data.filter(function (e) { return e && typeof e === "object" })
                         catalog.set(data)
+                        marks = {}; modalMarks = {}
                         indexCatalog()
                         fetchedAt = Date.now()
                         try { $storage.set(STORE_KEY, { at: fetchedAt, items: data }) } catch (e) { }

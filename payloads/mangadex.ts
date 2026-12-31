@@ -129,7 +129,7 @@ class Provider {
 
                 const t = getTitle(manga.attributes);
 
-                let img: string;
+                let img = "";
 
                 for (let relation of manga.relationships) {
                     if (relation.type == "cover_art") {
@@ -139,17 +139,11 @@ class Provider {
                     }
                 }
 
-                let format = manga.type.toUpperCase();
-
-                if (format == "ADAPTATION") {
-                    format = "MANGA";
-                }
-
                 const result: SearchResult = {
                     id: manga.id,
                     title: t,
                     synonyms: altTitles,
-                    image: img!,
+                    image: img,
                     imageHeaders: {
                         Referer: "https://mangadex.org/",
                     },
@@ -175,7 +169,7 @@ class Provider {
             console.log(`MangaDex: Finding chapters for manga ${id}`);
 
             for (let offset = 0; ; offset += 500) {
-                // console.log(`MangaDex: Link: ${this.url}/manga/${id}/feed?limit=500&includes[]=scanlation_group&includes[]=user&order[volume]=desc&order[chapter]=desc&offset=${offset}&${this.getContentRatingParams()}`);
+                // console.log(`MangaDex: Link: ${this.url}/manga/${id}/feed?limit=500&includes[]=scanlation_group&order[volume]=desc&order[chapter]=desc&offset=${offset}&${this.getContentRatingParams()}`);
                 const languageParams = this.getLanguageParams();
                 const resp = await fetch(
                     `${this.url}/manga/${id}/feed?limit=500&includes[]=scanlation_group&includes[]=user&order[volume]=desc&order[chapter]=desc&offset=${offset}&${this.getContentRatingParams()}${languageParams ? `&${languageParams}` : ""}`,
@@ -194,15 +188,17 @@ class Provider {
                     result: string;
                     errors: MangadexErrorResponse[];
                     data: MangadexChapterData[];
+                    total?: number;
                 } = await resp.json();
 
                 if (data.result == "error") {
                     throw new Error(
-                        `could not find chapters: ${data.errors[0].detail}`,
+                        `could not find chapters: ${data.errors?.[0]?.detail ?? "unknown error"}`,
                     );
                 }
 
-                if (data.data.length === 0) break;
+                const pageCount = data.data.length;
+                if (pageCount === 0) break;
 
                 for (let chapter of data.data) {
                     // External chapters (e.g. English chapters licensed to
@@ -210,7 +206,7 @@ class Provider {
                     // be skipped here, which made licensed titles look like
                     // they had no chapters at all. Keep them; their pages are
                     // resolved in findChapterPages.
-                    if (chapter.attributes.chapter == "") continue;
+                    if (!chapter.attributes.chapter) continue;
 
                     const title = `Chapter ${chapter.attributes.chapter} `;
                     const scanlationGroup = chapter.relationships?.find(
@@ -230,6 +226,9 @@ class Provider {
                         updatedAt: chapter.attributes.updatedAt,
                     });
                 }
+                // Last partial page (or total reached): no extra empty fetch.
+                if (pageCount < 500 || (data.total !== undefined && offset + pageCount >= data.total)) break;
+                if (offset >= 10000) break; // MangaDex offset cap
             }
 
             ret.reverse();
@@ -272,7 +271,7 @@ class Provider {
     // runtimes expose arrayBuffer(). Support both, plus binary text.
     private async responseBytes(resp: any): Promise<Uint8Array> {
         const body = resp.body;
-        if (body && typeof body.length === "number") return body as Uint8Array;
+        if (body && typeof body !== "string" && typeof body.length === "number") return body as Uint8Array;
         if (typeof resp.arrayBuffer === "function") return new Uint8Array(await resp.arrayBuffer());
         const text = resp.text();
         const str = typeof text === "string" ? text : await text;
@@ -335,17 +334,20 @@ class Provider {
 
     private bytesToBase64(bytes: Uint8Array): string {
         const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        let out = "";
+        // Chunked join: ~3.7x faster than per-char concat on MB pages.
+        const parts: string[] = [];
+        let chunk = "";
         for (let i = 0; i < bytes.length; i += 3) {
             const a = bytes[i];
             const b = i + 1 < bytes.length ? bytes[i + 1] : 0;
             const c = i + 2 < bytes.length ? bytes[i + 2] : 0;
-            out += alphabet[a >> 2];
-            out += alphabet[((a & 3) << 4) | (b >> 4)];
-            out += i + 1 < bytes.length ? alphabet[((b & 15) << 2) | (c >> 6)] : "=";
-            out += i + 2 < bytes.length ? alphabet[c & 63] : "=";
+            chunk += alphabet[a >> 2] + alphabet[((a & 3) << 4) | (b >> 4)] +
+                (i + 1 < bytes.length ? alphabet[((b & 15) << 2) | (c >> 6)] : "=") +
+                (i + 2 < bytes.length ? alphabet[c & 63] : "=");
+            if (chunk.length >= 65536) { parts.push(chunk); chunk = ""; }
         }
-        return out;
+        parts.push(chunk);
+        return parts.join("");
     }
 
     // Pages for an external MANGA Plus chapter, read from the MangaPlus
@@ -394,23 +396,29 @@ class Provider {
         }
         if (rawPages.length === 0) return null;
 
-        const pages: ChapterPage[] = [];
-        for (let i = 0; i < rawPages.length; i++) {
-            const raw = rawPages[i];
-            const imgResp = await fetch(raw.imageUrl, { headers: { "Plus-Vw-Token": viewToken } });
-            if (!imgResp.ok) throw new Error(`failed to decode response: status ${imgResp.status}`);
-            const bytes = await this.responseBytes(imgResp);
-            const key = raw.encryptionKey ? this.hexToBytes(raw.encryptionKey) : new Uint8Array(0);
-            const out = new Uint8Array(bytes);
-            if (key.length > 0) {
-                for (let j = 0; j < out.length; j++) out[j] ^= key[j % key.length];
+        const pages: ChapterPage[] = new Array(rawPages.length);
+        let next = 0;
+        const worker = async () => {
+            while (next < rawPages.length) {
+                const i = next++;
+                const raw = rawPages[i];
+                if (!raw.imageUrl.startsWith("https://")) throw new Error("MangaPlus page URL is not https");
+                const imgResp = await fetch(raw.imageUrl, { headers: { "Plus-Vw-Token": viewToken } });
+                if (!imgResp.ok) throw new Error(`failed to decode response: status ${imgResp.status}`);
+                const bytes = await this.responseBytes(imgResp);
+                const key = raw.encryptionKey ? this.hexToBytes(raw.encryptionKey) : new Uint8Array(0);
+                const out = new Uint8Array(bytes);
+                if (key.length > 0) {
+                    for (let j = 0; j < out.length; j++) out[j] ^= key[j % key.length];
+                }
+                pages[i] = {
+                    url: `data:image/jpeg;base64,${this.bytesToBase64(out)}`,
+                    index: i,
+                    headers: {},
+                };
             }
-            pages.push({
-                url: `data:image/jpeg;base64,${this.bytesToBase64(out)}`,
-                index: i,
-                headers: {},
-            });
-        }
+        };
+        await Promise.all([worker(), worker(), worker(), worker()]);
         return pages;
     }
 

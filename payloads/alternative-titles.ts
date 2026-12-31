@@ -2,7 +2,8 @@ function init() {
     $ui.register((ctx) => {
         ctx.dom.onReady(async () => {
             const order = JSON.stringify($getUserPreference("order") || "4");
-            const includeSynonyms = $getUserPreference("synonyms") === "true";
+            const synPref = $getUserPreference("synonyms");
+            const includeSynonyms = synPref === "true" || synPref === true;
 
             const head = await ctx.dom.queryOne("head");
             if (!head) return;
@@ -95,6 +96,7 @@ function init() {
     applyTitles();
 })();
 `);
+            if (head.append) await head.append(script); else if (head.appendChild) head.appendChild(script);
         });
     });
 }

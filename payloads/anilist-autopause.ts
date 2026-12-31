@@ -71,8 +71,9 @@ function init() {
 
 			const localStore: Map<string, number> = new Map($storage.get(storageId));
 
+			const currentIds = new Set(current.entries.map((x) => x.media?.id.toString()));
 			for (const mediaId of localStore.keys()) {
-				if (!current.entries.some((x) => x.media?.id.toString() === mediaId)) {
+				if (!currentIds.has(mediaId)) {
 					localStore.delete(mediaId);
 					$debug.log(`[${mediaId}] -> status no longer ${type === "ANIME" ? "WATCHING" : "READING"} (removed)`);
 				}
@@ -87,7 +88,7 @@ function init() {
 
 		// prettier-ignore
 		$store.watch("entry-preupdate", async (e: $app.PreUpdateEntryEvent) => {
-			if (e.status?.toLowerCase() === "current" && e.mediaId && (isCustomSource(e.mediaId))){
+			if (e.status?.toLowerCase() === "current" && e.mediaId && (!isCustomSource(e.mediaId))){
                 updateLastWatchedStore(e.mediaId);
                 return;
             }
@@ -95,7 +96,7 @@ function init() {
 
 		// prettier-ignore
 		$store.watch("entry-preupdate-progress",async (e: $app.PreUpdateEntryProgressEvent) => {
-            if (e.status?.toLowerCase() === "current" && e.mediaId && (isCustomSource(e.mediaId))){
+            if (e.status?.toLowerCase() === "current" && e.mediaId && (!isCustomSource(e.mediaId))){
                 updateLastWatchedStore(e.mediaId);
                 return;
             }
@@ -117,6 +118,7 @@ function init() {
 				if (!duration) return;
 
 				const threshold = parseInt(duration);
+				if (!Number.isFinite(threshold) || threshold <= 0) return;
 				const localStore: Map<string, number> = new Map($storage.get(storageId));
 				for (const [mediaId, timestamp] of localStore) {
 					if (timestamp + threshold > Date.now()) continue;
@@ -129,7 +131,7 @@ function init() {
 						return;
 					}
 
-					const res = await $anilist.customQuery({ query, variables: { mediaId } }, $database.anilist.getToken());
+					const res = await $anilist.customQuery({ query, variables: { mediaId: Number(mediaId) } }, $database.anilist.getToken());
 					isUpdated.set(true);
 
 					if (res.errors?.length) {
@@ -139,7 +141,7 @@ function init() {
 				}
 
 				// Refresh anilist
-				if (isUpdated.get()) $anilist.refreshAnimeCollection();
+				if (isUpdated.get()) $anilist.refreshMangaCollection();
 			},
 			5 * 60 * 1000,
 		);

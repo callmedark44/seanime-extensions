@@ -22,7 +22,7 @@ Where a manifest records no upstream website, the source is unknown.
 | Friend stats (`friend-stats`) | Kaktus | unknown (not recorded in manifest) | `payloads/friend-stats.ts` |
 | Local Manga AniList Sync (`local-manga-anilist-sync`) | Hanekawa | unknown (not recorded in manifest) | `payloads/local-manga-anilist-sync.ts` |
 | Manga Categories (`manga-categories`) | addregin | https://github.com/addregin/seanime-manga-categories | `payloads/manga-categories.ts` |
-| MangaDex (`mangadex-source`) | jabifx | unknown (not recorded in manifest) | `payloads/mangadex-source.ts` |
+| MangaDex (custom source) (`mangadex-source`) | jabifx | unknown (not recorded in manifest) | `payloads/mangadex-source.ts` |
 | MangaDex (`mangadex`) | Faddix | unknown (not recorded in manifest) | `payloads/mangadex.ts` |
 | Nyaa (`nyaa`) | Island | unknown (not recorded in manifest) | `payloads/nyaa.ts` |
 | WeebCentral (`weebcentral`) | Island | unknown (not recorded in manifest) | `payloads/weebcentral.js` |
